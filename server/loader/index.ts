@@ -5,6 +5,7 @@ import {
   addFileDiffsAction,
   replaceChangesAction
 } from '../../common/api.ts'
+import { showInvisible } from '../../common/invisible.ts'
 import {
   $changelogHtmls,
   $changelogs,
@@ -113,7 +114,7 @@ export async function loadDiffs(root: FilePath, config: Config): Promise<void> {
     }),
     ...changes.map(async change => {
       let diff = await diffLoaders[change.type].loadDiff(root, change)
-      let fileDiffs = parse(diff, {
+      let fileDiffs = parse(showInvisible(diff), {
         diffMaxChanges: 1500,
         diffMaxLineLength: 1500,
         diffTooBigMessage: () =>

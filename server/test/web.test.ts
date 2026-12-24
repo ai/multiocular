@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { afterEach, beforeEach, test } from 'node:test'
 
+import { subprotocol } from '../../common/api.ts'
 import { IS_DEV } from '../env.ts'
 import {
   killBackgroundProcess,
@@ -42,6 +43,33 @@ test('starts web server with --web and makes HTTP requests', async () => {
 
   let notFoundResponse = await fetch('http://localhost:31337/nonexistent.js')
   assert.equal(notFoundResponse.status, 404)
+})
+
+async function connectFrom(origin: string): Promise<string> {
+  let options: object = { headers: { origin } }
+  let ws = new WebSocket('ws://localhost:31337/', options as string[])
+  let answer = await new Promise<string>((resolve, reject) => {
+    ws.addEventListener('error', reject)
+    ws.addEventListener('open', () => {
+      ws.send(
+        JSON.stringify(['connect', 7, 'reviewer:test:1', 0, { subprotocol }])
+      )
+    })
+    ws.addEventListener('message', event => {
+      let message = String(event.data)
+      if (!message.startsWith('["headers"')) resolve(message)
+    })
+  })
+  ws.close()
+  return answer
+}
+
+test('does not allow other websites to connect', async () => {
+  await startInBackground(['--web'])
+  assert.match(await connectFrom('http://localhost:31337'), /^\["connected"/)
+  assert.match(await connectFrom('http://localhost:8080'), /wrong-credentials/)
+  assert.match(await connectFrom('https://example.com'), /wrong-credentials/)
+  assert.match(await connectFrom('null'), /wrong-credentials/)
 })
 
 test('shows correct port in output when using --port argument', async () => {

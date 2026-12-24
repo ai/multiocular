@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict'
-import { exec, spawn } from 'node:child_process'
+import { exec, execFile, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, readFileSync } from 'node:fs'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { promisify } from 'node:util'
 import { stringify } from 'yaml'
 
 import type { MultiocularJSON } from '../cli/output.ts'
 import type { CliArg } from '../index.ts'
+
+const execFileAsync = promisify(execFile)
 
 let currentProject: string | undefined
 let currentDirectory: string | undefined
@@ -67,6 +73,63 @@ export async function writeProjectFile(
   }
 
   return writeFile(path, fileContent)
+}
+
+let registry: Server | undefined
+let tarballs = new Map<string, Buffer>()
+
+async function packTarball(files: Record<string, string>): Promise<Buffer> {
+  let dir = await mkdtemp(join(tmpdir(), 'multiocular-package-'))
+  try {
+    for (let file in files) {
+      let path = join(dir, 'package', file)
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, files[file]!)
+    }
+    await execFileAsync('tar', ['-czf', 'package.tgz', 'package'], { cwd: dir })
+    return await readFile(join(dir, 'package.tgz'))
+  } finally {
+    await rm(dir, { force: true, recursive: true })
+  }
+}
+
+async function publishPackage(
+  version: string,
+  files: Record<string, string>
+): Promise<string> {
+  let path = `/codeload.github.com/${version}.tgz`
+  tarballs.set(
+    path,
+    await packTarball({
+      'CHANGELOG.md': '',
+      'package.json': JSON.stringify({ name: 'evil', version }),
+      ...files
+    })
+  )
+  if (!registry) {
+    registry = createServer((req, res) => {
+      res.end(tarballs.get(req.url!))
+    })
+    registry.listen(0, '127.0.0.1')
+    await once(registry, 'listening')
+  }
+  return `http://127.0.0.1:${(registry.address() as AddressInfo).port}${path}`
+}
+
+async function lockPackage(version: string): Promise<void> {
+  await writeProjectFile('package-lock.json', {
+    lockfileVersion: 3,
+    packages: { 'node_modules/evil': { version } }
+  })
+}
+
+export async function removePackages(): Promise<void> {
+  tarballs.clear()
+  if (registry) {
+    registry.close()
+    await once(registry, 'close')
+    registry = undefined
+  }
 }
 
 export function run(command: string): Promise<string> {
@@ -137,6 +200,16 @@ function processArgs(args: CliArg[]): string[] {
   return processed
 }
 
+export async function updatePackage(
+  before: Record<string, string>,
+  after: Record<string, string>
+): Promise<void> {
+  await lockPackage(await publishPackage('1.0.0', before))
+  await run('git add .')
+  await run('git commit -m "Add package"')
+  await lockPackage(await publishPackage('1.0.1', after))
+}
+
 export function runCli(
   ...args: CliArg[]
 ): Promise<{ code: null | number; stderr: string; stdout: string }> {
@@ -151,12 +224,15 @@ export function runCli(
     let stderr = ''
     let stdout = ''
 
-    child.stdout.on('data', data => {
-      stdout += data.toString()
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
+
+    child.stdout.on('data', (data: string) => {
+      stdout += data
     })
 
-    child.stderr.on('data', data => {
-      stderr += data.toString()
+    child.stderr.on('data', (data: string) => {
+      stderr += data
     })
 
     child.on('close', code => {

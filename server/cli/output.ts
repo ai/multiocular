@@ -1,5 +1,6 @@
 import { styleText } from 'node:util'
 
+import { showInvisible } from '../../common/invisible.ts'
 import {
   $changelogs,
   $diffs,
@@ -22,7 +23,7 @@ export type MultiocularJSON = Debrand<
 >
 
 function colorizedDiff(diffText: string): string {
-  return diffText
+  return showInvisible(diffText)
     .split('\n')
     .map(line => {
       if (line.startsWith('+++') || line.startsWith('---')) {

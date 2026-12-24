@@ -1,12 +1,20 @@
-import { Server } from '@logux/server'
+import { Server, type ServerClient } from '@logux/server'
 
 import { subprotocol } from '../../common/api.ts'
 import { serverURL, type ServerURL } from '../../common/types.ts'
 import type { Config } from '../cli/args.ts'
 import { printUrl } from '../cli/print.ts'
-import { LOCAL } from '../env.ts'
+import { IS_DEV, LOCAL } from '../env.ts'
 import { serveAssets } from './assets.ts'
 import { syncStores } from './sync.ts'
+
+const DEV_ORIGIN = 'http://localhost:31338'
+
+function isAllowed({ host, origin }: ServerClient['httpHeaders']): boolean {
+  if (!origin) return true
+  if (IS_DEV && origin === DEV_ORIGIN) return true
+  return URL.parse(origin)?.host === host
+}
 
 export function startWebServerIfNecessary(
   config: Config
@@ -24,7 +32,7 @@ export function startWebServerIfNecessary(
         server.logger.info = () => {}
         server.logger.warn = () => {}
       }
-      server.auth(() => LOCAL)
+      server.auth(({ client }) => LOCAL && isAllowed(client.httpHeaders))
       serveAssets(server)
       syncStores(server)
 

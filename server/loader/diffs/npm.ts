@@ -11,11 +11,13 @@ function runDiff(...args: string[]): Promise<string> {
     let child = spawn('git', ['diff', ...args], { stdio: 'pipe' })
     let stdout = ''
     let stderr = ''
-    child.stdout.on('data', data => {
-      stdout += `${data}`
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
+    child.stdout.on('data', (data: string) => {
+      stdout += data
     })
-    child.stderr.on('data', data => {
-      stderr += `${data}`
+    child.stderr.on('data', (data: string) => {
+      stderr += data
     })
     child.on('close', code => {
       if (code === 0 || code === 1) {
