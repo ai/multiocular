@@ -8,8 +8,6 @@ test/
 .editorconfig
 .gitignore
 .prettierrc.json
-.eslintcache
-eslint.config.ts
 .stylelintignore
 .stylelintrc.json
 nano-staged.json
@@ -18,6 +16,7 @@ AGENTS.md
 .env
 pnpm-workspace.yaml
 oxfmt.config.ts
+oxlint.config.ts
 
 web/assets/*.woff
 web/assets/*-math-*.woff2

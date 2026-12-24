@@ -18,7 +18,7 @@
         title="Change log"
       >
         <Icon path={mdiTagMultipleOutline} />
-        {__MULTIOCULAR_VERSION__}
+        {MULTIOCULAR_VERSION}
       </Button>
     </div>
     <div>

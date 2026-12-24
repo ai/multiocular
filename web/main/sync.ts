@@ -20,7 +20,7 @@ import {
 } from '../../common/stores.ts'
 import { $currentChangeId } from '../stores/router.ts'
 
-let server = __SERVER_URL__
+let server = SERVER_URL
 
 if (server === '') {
   server =
@@ -78,6 +78,6 @@ $currentChangeId.subscribe(id => {
   }
 })
 
-if (__SERVER_URL__ !== 'offline') {
+if (SERVER_URL !== 'offline') {
   client.start()
 }

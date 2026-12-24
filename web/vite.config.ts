@@ -15,12 +15,12 @@ export default defineConfig(({ command }) => {
     },
     define: process.env.STORYBOOK
       ? {
-          __MULTIOCULAR_VERSION__: '"0.0.0"',
-          __SERVER_URL__: '"offline"'
+          MULTIOCULAR_VERSION: '"0.0.0"',
+          SERVER_URL: '"offline"'
         }
       : {
-          __MULTIOCULAR_VERSION__: JSON.stringify(getVersion()),
-          __SERVER_URL__: JSON.stringify(
+          MULTIOCULAR_VERSION: JSON.stringify(getVersion()),
+          SERVER_URL: JSON.stringify(
             command === 'build' ? '' : 'ws://localhost:31337'
           )
         },

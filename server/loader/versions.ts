@@ -122,7 +122,7 @@ export function calculateVersionDiff(
       }
 
       // Sort all version by semver
-      let allVersions = [...candidates, after].sort((a, b) => {
+      let allVersions = [...candidates, after].toSorted((a, b) => {
         return compareVersions(a.version, b.version)
       })
 

@@ -1,7 +1,7 @@
 {
   "*.{html,md,json}": "oxfmt",
-  "*.{js,ts,cjs}": ["oxfmt", "eslint --fix --concurrency auto"],
+  "*.{js,ts,cjs}": ["oxfmt", "oxlint --fix"],
   "*.css": ["oxfmt", "stylelint --fix"],
-  "*.svelte": ["oxfmt", "stylelint --fix", "eslint --fix --concurrency auto"],
+  "*.svelte": ["oxfmt", "stylelint --fix", "oxlint --fix"],
   "*.svg": "svgo"
 }

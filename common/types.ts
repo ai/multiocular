@@ -1,22 +1,22 @@
 import type { Change } from './stores.ts'
 
-declare const __brand: unique symbol
+declare const brand: unique symbol
 
-declare const __extra: unique symbol
+declare const extra: unique symbol
 
-// Avoid using string for everything. With this fake __brand key we are adding
+// Avoid using string for everything. With this fake brand key we are adding
 // branding types to TypeScript (like ID, Email, FilePath instead of string).
-export type Brand<T, B> = { [__brand]: B } & T
+export type Brand<T, B> = { [brand]: B } & T
 
 // Utility type to remove branding and get the underlying type
 export type Debrand<T> = T extends (infer U)[]
   ? Debrand<U>[]
-  : T extends { [__brand]: any }
+  : T extends { [brand]: any }
     ? T extends string
       ? string
       : T extends number
         ? number
-        : { [K in keyof Omit<T, typeof __brand>]: Debrand<T[K]> }
+        : { [K in keyof Omit<T, typeof brand>]: Debrand<T[K]> }
     : T extends object
       ? { [K in keyof T]: Debrand<T[K]> }
       : T
@@ -30,8 +30,8 @@ export type Diff = Brand<string, 'Diff'>
 export type DiffSize = Brand<number, 'DiffSize'>
 export type ServerURL = Brand<string, 'ServerURL'>
 export type RepositoryURL = Brand<string, 'RepositoryURL'>
-export type GitHubRepositoryURL = { [__extra]: 'GitHub' } & RepositoryURL
-export type GitHubRepository = { [__extra]: 'GitHub' } & DependencyName
+export type GitHubRepositoryURL = { [extra]: 'GitHub' } & RepositoryURL
+export type GitHubRepository = { [extra]: 'GitHub' } & DependencyName
 export type ChangeLogTitle = Brand<string, 'ChangeLogTitle'>
 export type Markdown = Brand<string, 'Markdown'>
 export type DangerousHTML = Brand<string, 'DangerousHTML'>

@@ -42,6 +42,10 @@
     }
   }
 
+  function updateTheme(): void {
+    darkStore.set(document.documentElement.classList.contains('is-dark'))
+  }
+
   let {
     changelogs = {},
     changes = [],
@@ -68,9 +72,6 @@
     fileDiffsStore.set(fileDiffs)
     changelogHtmlsStore.set(changelogs as ChangeLogHtmls)
 
-    function updateTheme(): void {
-      darkStore.set(document.documentElement.classList.contains('is-dark'))
-    }
     updateTheme()
     let htmlObserver = new MutationObserver(() => {
       updateTheme()

@@ -68,7 +68,7 @@ export type ChangeLogHtmls = Record<ChangeId, ChangeLogHtml>
 export const $changelogHtmls = map<ChangeLogHtmls>({})
 
 export const $sortedChanges = computed($changes, changes =>
-  [...changes].sort((a, b) => {
+  changes.toSorted((a, b) => {
     if (a.status === 'loading' && b.status !== 'loading') return 1
     if (a.status !== 'loading' && b.status === 'loading') return -1
 
