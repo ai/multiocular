@@ -2,6 +2,22 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.10.0
+
+- Added pnpm 13 lock file support.
+- Added support for diffs of any size.
+- Added highlighting of invisible characters which can hide code in the diff.
+- Added size, hash, and possible code warning for binary files.
+- Added GitHub Actions from subdirectories support.
+- Added all files to the diff of new GitHub Actions.
+- Fixed hiding code from the diff by binary data or `.gitattributes`.
+- Fixed command injection from file names.
+- Fixed access to the local server from other websites.
+- Fixed unsafe URLs in repository link.
+- Fixed non-ASCII characters in big diffs.
+- Fixed ChangeLog link in files list.
+- Improved ChangeLog HTML sanitizing and Content Security Policy.
+
 ## 0.9.0
 
 - Added `MULTIOCULAR_GITHUB_TOKEN` environment variable (by @lKolabrodl).
