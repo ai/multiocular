@@ -56,13 +56,13 @@ index v8.40.0..v8.41.0 100644
 --- package.json
 +++ package.json
 @@ -1,6 +1,6 @@
-{
-  "name": "typescript-eslint",
+ {
+   "name": "typescript-eslint",
 -  "version": "8.40.0",
 +  "version": "8.41.0",
-  "description": "Tooling which enables you to use TypeScript with ESLint",
-  "files": [
-    "dist",`
+   "description": "Tooling which enables you to use TypeScript with ESLint",
+   "files": [
+     "dist",`
   }
 
   const CHANGELOGS = {

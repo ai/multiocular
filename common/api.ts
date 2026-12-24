@@ -3,7 +3,7 @@ import { defineAction } from '@logux/actions'
 import type { Change, ChangeLogHtml, FileDiffs, StepValue } from './stores.ts'
 import type { ChangeId } from './types.ts'
 
-export const subprotocol = 0
+export const subprotocol = 1
 
 export const changeStepAction = defineAction<{
   type: 'step/change'

@@ -1,4 +1,3 @@
-import type { parse } from 'diff2html'
 import { atom, computed, map } from 'nanostores'
 
 import type {
@@ -9,9 +8,12 @@ import type {
   DependencyName,
   DependencyVersion,
   Diff,
+  DiffOffset,
   DiffSize,
+  FilePath,
   Markdown,
-  RepositoryURL
+  RepositoryURL,
+  RowCount
 } from './types.ts'
 
 export type StepValue = 'diffs' | 'done' | 'initialize' | 'versions'
@@ -54,7 +56,15 @@ export const $changes = atom<Change[]>([])
 export type ChangeDiffs = Record<ChangeId, Diff>
 export const $diffs = map<ChangeDiffs>({})
 
-export type FileDiff = ReturnType<typeof parse>[number]
+export type FileDiff = {
+  end: DiffOffset
+  name: FilePath
+  rows: RowCount
+  start: DiffOffset
+} & (
+  | { oldName: FilePath; status: 'renamed' }
+  | { status: 'added' | 'changed' | 'deleted' }
+)
 export type FileDiffs = FileDiff[]
 export type ChangeFileDiffs = Record<ChangeId, FileDiffs>
 export const $fileDiffs = map<ChangeFileDiffs>({})

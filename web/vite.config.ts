@@ -24,6 +24,11 @@ export default defineConfig(({ command }) => {
             command === 'build' ? '' : 'ws://localhost:31337'
           )
         },
-    plugins: [svelte()]
+    plugins: [svelte()],
+    server: {
+      proxy: {
+        '^/diff\\?': 'http://localhost:31337'
+      }
+    }
   }
 })

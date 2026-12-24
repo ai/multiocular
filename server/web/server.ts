@@ -6,6 +6,7 @@ import type { Config } from '../cli/args.ts'
 import { printUrl } from '../cli/print.ts'
 import { IS_DEV, LOCAL } from '../env.ts'
 import { serveAssets } from './assets.ts'
+import { serveDiffs } from './diffs.ts'
 import { syncStores } from './sync.ts'
 
 const DEV_ORIGIN = 'http://localhost:31338'
@@ -33,6 +34,7 @@ export function startWebServerIfNecessary(
         server.logger.warn = () => {}
       }
       server.auth(({ client }) => LOCAL && isAllowed(client.httpHeaders))
+      serveDiffs(server)
       serveAssets(server)
       syncStores(server)
 

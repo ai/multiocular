@@ -1,11 +1,9 @@
-import { parse } from 'diff2html'
-
 import {
   addChangelogHtmlAction,
   addFileDiffsAction,
   replaceChangesAction
 } from '../../common/api.ts'
-import { showInvisible } from '../../common/invisible.ts'
+import { indexDiff } from '../../common/diff.ts'
 import {
   $changelogHtmls,
   $changelogs,
@@ -114,13 +112,7 @@ export async function loadDiffs(root: FilePath, config: Config): Promise<void> {
     }),
     ...changes.map(async change => {
       let diff = await diffLoaders[change.type].loadDiff(root, change)
-      let fileDiffs = parse(showInvisible(diff), {
-        diffMaxChanges: 1500,
-        diffMaxLineLength: 1500,
-        diffTooBigMessage: () =>
-          'Diff is too big. See changes on project GitHub.',
-        renderNothingWhenEmpty: true
-      })
+      let fileDiffs = indexDiff(diff)
       $diffs.setKey(change.id, diff)
       $fileDiffs.setKey(change.id, fileDiffs)
       send(addFileDiffsAction({ fileDiffs, id: change.id }))

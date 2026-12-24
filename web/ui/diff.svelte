@@ -1,67 +1,39 @@
 <script lang="ts">
-  import 'diff2html/bundles/js/diff2html-ui-slim.min.js'
-
-  import 'diff2html/bundles/css/diff2html.min.css'
-
-  import { ColorSchemeType } from 'diff2html/lib/types.js'
-  import { Diff2HtmlUI } from 'diff2html/lib/ui/js/diff2html-ui-slim.js'
-
   import type { FileDiffs } from '../../common/stores.ts'
-  import { $dark as darkStore } from '../stores/dark.ts'
+  import type { ChangeId } from '../../common/types.ts'
+  import { isSourceMap } from '../stores/diff.ts'
+  import FileDiff from './file-diff.svelte'
 
-  let { content }: { content: FileDiffs } = $props()
+  const MAX_ROWS = 20_000
+
+  let { content, id }: { content: FileDiffs; id: ChangeId } = $props()
+
+  let small = $derived(
+    content
+      .filter(file => !isSourceMap(file))
+      .reduce((sum, file) => sum + file.rows, 0) <= MAX_ROWS
+  )
 </script>
 
-<section
-  {@attach section => {
-    let diff = new Diff2HtmlUI(section, content, {
-      colorScheme: $darkStore ? ColorSchemeType.DARK : ColorSchemeType.LIGHT,
-      drawFileList: false,
-      highlight: true,
-      highlightLanguages: new Map([
-        ['cjs', 'javascript'],
-        ['cts', 'typescript'],
-        ['mts', 'typescript']
-      ]),
-      maxLineLengthHighlight: 2000,
-      renderNothingWhenEmpty: true,
-      stickyFileHeaders: true
-    })
-    diff.draw()
-  }}
-></section>
+<section>
+  {#if !small}
+    <p>
+      This diff is too big to keep it all on the page. Browser search will find
+      only text near the current position.
+    </p>
+  {/if}
+  {#each content as file, index (`${id} ${index}`)}
+    <FileDiff {id} {file} {index} keep={small && !isSourceMap(file)} />
+  {/each}
+</section>
 
 <style>
+  p {
+    padding: var(--safe-padding);
+    color: var(--secondary-text-color);
+  }
+
   section {
-    :global(.d2h-file-header) {
-      /* stylelint-disable-next-line unit-disallowed-list */
-      top: -1px;
-      font: var(--title-font);
-    }
-
-    :global(.d2h-file-wrapper) {
-      margin-bottom: 0;
-      border-inline: none;
-      border-bottom: none;
-      border-radius: 0;
-    }
-
-    :global(.d2h-diff-table) {
-      font: var(--code-font);
-    }
-
-    :global(.d2h-code-line) {
-      padding-inline: var(--safe-padding);
-    }
-
-    :global(.d2h-tag, .d2h-code-linenumber, .d2h-icon, .d2h-file-collapse) {
-      display: none !important;
-    }
-
-    :global(.hljs) {
-      background: transparent;
-    }
-
     :global(
       .hljs-doctag,
       .hljs-keyword,

@@ -12,6 +12,11 @@ html {
   --line-pressed-shadow: none;
   --main-hover-background: oklch(0.96 0.005 248);
   --panel-hover-background: oklch(0.94 0.005 248);
+  --added-background: oklch(0.97 0.057 145);
+  --added-highlight: oklch(0.88 0.153 144);
+  --deleted-background: oklch(0.95 0.024 14);
+  --deleted-highlight: oklch(0.85 0.085 15);
+  --warning-background: oklch(0.55 0.2 27);
   --approve-background: oklch(0.54 0.16 146);
   --approve-hover-background: oklch(0.57 0.16 146);
   --button-border: inset 0 0 0 1px oklch(0.88 0.013 248);
@@ -46,6 +51,10 @@ html {
       inset -4px 1px 4px -4px oklch(0 0 0 / 80%);
     --main-hover-background: oklch(0.25 0.015 254);
     --panel-hover-background: oklch(0.29 0.02 254);
+    --added-background: oklch(0.62 0.166 146 / 15%);
+    --added-highlight: oklch(0.62 0.166 146 / 40%);
+    --deleted-background: oklch(0.67 0.205 27 / 10%);
+    --deleted-highlight: oklch(0.67 0.205 27 / 40%);
     --button-border: inset 0 0 0 1px oklch(0.38 0.018 254);
     --button-shadow:
       inset 0 1px 0 oklch(1 0 0 / 30%), inset 0 -1px 0 oklch(0 0 0 / 30%),

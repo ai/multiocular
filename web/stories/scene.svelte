@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { parse } from 'diff2html'
   import type { Snippet } from 'svelte'
 
+  import { indexDiff } from '../../common/diff.ts'
   import {
     type Change,
     type ChangeLogHtmls,
@@ -14,8 +14,7 @@
     type StepValue,
     UpdateType
   } from '../../common/stores.ts'
-  import { changeType, type Debrand } from '../../common/types.ts'
-  import { $dark as darkStore } from '../stores/dark.ts'
+  import { changeType, type Debrand, diffType } from '../../common/types.ts'
   import { $hash as hashStore } from '../stores/router.ts'
 
   function mockChange(partial: Partial<Debrand<Change>>): Change {
@@ -42,10 +41,6 @@
     }
   }
 
-  function updateTheme(): void {
-    darkStore.set(document.documentElement.classList.contains('is-dark'))
-  }
-
   let {
     changelogs = {},
     changes = [],
@@ -64,7 +59,16 @@
 
   $effect.pre(() => {
     let fileDiffs: Record<string, FileDiffs> = {}
-    for (let k in diffs) fileDiffs[k] = parse(diffs[k]!)
+    for (let k in diffs) fileDiffs[k] = indexDiff(diffType(diffs[k]!))
+
+    let originFetch = window.fetch
+    window.fetch = async (input, init) => {
+      let url = new URL(String(input), location.href)
+      if (url.pathname !== '/diff') return originFetch(input, init)
+      let change = url.searchParams.get('change')!
+      let file = fileDiffs[change]![Number(url.searchParams.get('file'))]!
+      return new Response(diffs[change]!.slice(file.start, file.end))
+    }
 
     stepStore.set(step)
     changesStore.set(changes.map(i => mockChange(i)))
@@ -72,22 +76,13 @@
     fileDiffsStore.set(fileDiffs)
     changelogHtmlsStore.set(changelogs as ChangeLogHtmls)
 
-    updateTheme()
-    let htmlObserver = new MutationObserver(() => {
-      updateTheme()
-    })
-    htmlObserver.observe(document.documentElement, {
-      attributeFilter: ['class'],
-      attributes: true
-    })
-
     return () => {
       hashStore.set('404')
       stepStore.set('done')
       changesStore.set([])
       fileDiffsStore.set({})
       changelogHtmlsStore.set({})
-      htmlObserver.disconnect()
+      window.fetch = originFetch
     }
   })
 </script>

@@ -1,14 +1,18 @@
 import { strict as assert } from 'node:assert'
 import { afterEach, beforeEach, test } from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 
 import { subprotocol } from '../../common/api.ts'
 import { IS_DEV } from '../env.ts'
 import {
+  cliJson,
   killBackgroundProcess,
+  removePackages,
   removeProject,
   run,
   startInBackground,
-  startProject
+  startProject,
+  updatePackage
 } from './utils.ts'
 
 beforeEach(async () => {
@@ -18,6 +22,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await killBackgroundProcess()
   await removeProject()
+  await removePackages()
 })
 
 test('starts web server with --web and makes HTTP requests', async () => {
@@ -70,6 +75,32 @@ test('does not allow other websites to connect', async () => {
   assert.match(await connectFrom('http://localhost:8080'), /wrong-credentials/)
   assert.match(await connectFrom('https://example.com'), /wrong-credentials/)
   assert.match(await connectFrom('null'), /wrong-credentials/)
+})
+
+test('loads diff by files', async () => {
+  await updatePackage({ 'index.js': 'a\n' }, { 'index.js': 'b\rc\n' })
+  let [change] = await cliJson('--changed')
+  await startInBackground(['--web', '--changed'])
+
+  let url = new URL('http://localhost:31337/diff')
+  url.searchParams.set('change', `npm:evil@${change!.before}>${change!.after}`)
+  url.searchParams.set('file', '0')
+  let response = await fetch(url)
+  while (response.status === 404) {
+    await setTimeout(100)
+    response = await fetch(url)
+  }
+  assert.equal(response.status, 200)
+  assert.equal(
+    response.headers.get('content-type'),
+    'text/plain; charset=utf-8'
+  )
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(await response.text(), '@@ -1 +1 @@\n-a\n+b\rc\n')
+
+  url.searchParams.set('file', '100')
+  assert.equal((await fetch(url)).status, 404)
+  assert.equal((await fetch('http://localhost:31337/diff')).status, 404)
 })
 
 test('shows correct port in output when using --port argument', async () => {

@@ -50,7 +50,7 @@
     {#if $fileDiffs.isLoading}
       <InlinePlaceholder text="Loading diff…" />
     {:else}
-      <Diff content={$fileDiffs.value} />
+      <Diff {id} content={$fileDiffs.value} />
     {/if}
   </Main>
   <ReviewFooter current={id} {next} status={$change.status} />

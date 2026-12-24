@@ -1,14 +1,12 @@
 <script lang="ts">
-  import { getHtmlId } from 'diff2html/lib-esm/render-utils.js'
-
   import type { FileDiffs } from '../../../common/stores.ts'
   import type { LoadingValue } from '../../stores/change.ts'
+  import { getFileId } from '../../stores/diff.ts'
   import Sidebar from '../sidebar.svelte'
 
-  let page = document.querySelector('.page')
   function scrollTo(id: string | undefined): void {
     if (!id) {
-      page?.scrollTo(0, 0)
+      document.querySelector('main')?.scrollTo(0, 0)
     } else {
       let file = document.getElementById(id)
       file?.scrollIntoView()
@@ -35,20 +33,20 @@
           </button>
         </li>
       {/if}
-      {#each content.value as file (file.newName + file.oldName)}
-        {#if !file.isDeleted}
+      {#each content.value as file, index (index)}
+        {#if file.status !== 'deleted'}
           <li>
             <button
               onclick={() => {
-                scrollTo(getHtmlId(file))
+                scrollTo(getFileId(index))
               }}
             >
-              {#if file.isNew}
+              {#if file.status === 'added'}
                 <span class="is-add">+</span>
               {:else}
                 <span class="is-edit">/</span>
               {/if}
-              {file.newName}
+              {file.name}
             </button>
           </li>
         {/if}
