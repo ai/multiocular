@@ -37,6 +37,7 @@ export type GitHubRepository = { [extra]: 'GitHub' } & DependencyName
 export type ChangeLogTitle = Brand<string, 'ChangeLogTitle'>
 export type Markdown = Brand<string, 'Markdown'>
 export type DangerousHTML = Brand<string, 'DangerousHTML'>
+export type SafeHTML = Brand<string, 'SafeHTML'>
 
 export type LoadedFile = { content: FileContent; path: FilePath }
 export type MissingFile = { missing: true; path: FilePath }

@@ -8,7 +8,7 @@ const HEADERS = {
     'font-src': "'self'",
     'form-action': "'none'",
     'frame-ancestors': "'none'",
-    'img-src': "'self' https:",
+    'img-src': "'self'",
     'script-src': "'self'",
     'style-src': "'self'"
   })

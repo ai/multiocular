@@ -1,7 +1,6 @@
 <script lang="ts">
-  import DOMPurify from 'dompurify'
-
   import type { ChangeLogHtml } from '../../common/stores.ts'
+  import { sanitize } from './sanitize.ts'
 
   let { content }: { content: ChangeLogHtml } = $props()
 </script>
@@ -10,7 +9,7 @@
   {#each content as log (log[0])}
     <h2>{log[0]}</h2>
     <div class="changelog">
-      {@html DOMPurify.sanitize(log[1])}
+      {@html sanitize(log[1])}
     </div>
   {/each}
 </section>

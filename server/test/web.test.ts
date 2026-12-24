@@ -58,6 +58,7 @@ test('starts web server with --web and makes HTTP requests', async () => {
     assert.match(csp, /default-src 'none'/, path)
     assert.match(csp, /base-uri 'none'/, path)
     assert.match(csp, /script-src 'self'/, path)
+    assert.match(csp, /img-src 'self';/, path)
     assert.equal(headers.get('x-content-type-options'), 'nosniff', path)
   }
 })
