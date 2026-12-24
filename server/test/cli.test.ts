@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert'
+import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, test } from 'node:test'
@@ -11,7 +12,8 @@ import {
   removeProject,
   run,
   runCli,
-  startProject
+  startProject,
+  writeProjectFile
 } from './utils.ts'
 
 afterEach(async () => {
@@ -62,6 +64,25 @@ test('allows to change update source', async () => {
   await cliJsonMatch([{ after: '5.1.4' }], '--last-commit')
   await cliJsonMatch([{ after: '5.1.4' }], `--commit ${commit}`)
   await cliJsonMatch([{ after: '5.1.5' }])
+})
+
+test('does not execute commands from file names and arguments', async () => {
+  let project = await startProject()
+  let file = '$(touch PWNED)/package-lock.json'
+  let lock = {
+    lockfileVersion: 3,
+    packages: { 'node_modules/evil': { version: '1.0.0' } }
+  }
+  await writeProjectFile(file, lock)
+  await run('git add .')
+  await run('git commit -m "Add package"')
+  await writeProjectFile(file, { name: 'test', ...lock })
+
+  assert.equal(await cliGood('--text', '--changed'), 'No changes found\n')
+  assert.equal(existsSync(join(project, 'PWNED')), false)
+
+  await cliBad('--text', '--commit $(touch PWNED)')
+  assert.equal(existsSync(join(project, 'PWNED')), false)
 })
 
 test('works from subdirectory', async () => {

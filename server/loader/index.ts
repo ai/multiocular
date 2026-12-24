@@ -37,7 +37,7 @@ function calcSize(str: string): DiffSize {
 
 export async function loadDiffs(root: FilePath, config: Config): Promise<void> {
   $step.set('versions')
-  let beforeCommit: false | string
+  let beforeCommit: string
   let afterCommit: false | string
 
   if (config.source === 'changed') {
@@ -51,8 +51,12 @@ export async function loadDiffs(root: FilePath, config: Config): Promise<void> {
     afterCommit = 'HEAD'
   }
 
-  let changedRange = afterCommit ? `${beforeCommit} ${afterCommit}` : 'HEAD'
-  let changed = await getChangedFiles(root, changedRange, config.debug)
+  let changed = await getChangedFiles(
+    root,
+    beforeCommit,
+    afterCommit,
+    config.debug
+  )
 
   let changes = (
     await Promise.all(

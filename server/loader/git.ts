@@ -1,4 +1,4 @@
-import { exec } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -7,7 +7,7 @@ import type { File, FilePath } from '../../common/types.ts'
 import { loadedFile, missingFile } from '../../common/types.ts'
 import { debug } from '../cli/print.ts'
 
-const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
 
 class GitError extends Error {
   constructor(message: string) {
@@ -17,19 +17,19 @@ class GitError extends Error {
 }
 
 async function git(
-  args: string,
+  args: string[],
   root: FilePath,
   debugMode = false
 ): Promise<string> {
   if (debugMode) {
-    debug(`> git ${args}`)
+    debug(`> git ${args.join(' ')}`)
   }
   try {
-    let result = await execAsync(`git ${args}`, {
+    let result = await execFileAsync('git', args, {
       cwd: root,
       encoding: 'utf8'
     })
-    if (!args.startsWith('show ') && debugMode) {
+    if (args[0] !== 'show' && debugMode) {
       debug(result.stdout)
     }
     return result.stdout
@@ -64,7 +64,7 @@ export async function loadFile(
     try {
       return loadedFile(
         path,
-        await git(`show ${commit}:${file}`, root, debugMode)
+        await git(['show', `${commit}:${file}`], root, debugMode)
       )
     } catch (error) {
       if (error instanceof GitError) {
@@ -82,15 +82,26 @@ export async function loadFile(
 
 export async function getChangedFiles(
   root: FilePath,
-  between: string,
+  before: string,
+  after: false | string,
   debugMode = false
 ): Promise<FilePath[]> {
   let files = toFiles(
-    await git(`diff --name-only --diff-filter=AM ${between}`, root, debugMode)
+    await git(
+      [
+        'diff',
+        '--name-only',
+        '--diff-filter=AM',
+        before,
+        ...(after ? [after] : [])
+      ],
+      root,
+      debugMode
+    )
   )
-  if (between === 'HEAD') {
+  if (!after) {
     let untracked = await git(
-      'ls-files --others --exclude-standard',
+      ['ls-files', '--others', '--exclude-standard'],
       root,
       debugMode
     )
