@@ -36,7 +36,7 @@ function extractRepositoryUrl(packageJson: string): null | RepositoryURL {
 
 const GIT_URL_POSTFIX = /\.git(#\w+)?$/
 
-function normalizeRepositoryUrl(url: string): RepositoryURL {
+function normalizeRepositoryUrl(url: string): null | RepositoryURL {
   if (url.startsWith('git+http')) {
     url = url.replace('git+', '').replace(GIT_URL_POSTFIX, '')
   }
@@ -64,6 +64,8 @@ function normalizeRepositoryUrl(url: string): RepositoryURL {
   ) {
     url = `https://github.com/${url}`
   }
+  let protocol = URL.parse(url)?.protocol
+  if (protocol !== 'http:' && protocol !== 'https:') return null
   return url as RepositoryURL
 }
 

@@ -4,9 +4,11 @@ import { UpdateType } from '../index.ts'
 import {
   cliJsonEqual,
   cliJsonMatch,
+  removePackages,
   removeProject,
   run,
-  startProject
+  startProject,
+  updatePackage
 } from './utils.ts'
 
 beforeEach(async () => {
@@ -15,6 +17,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await removeProject()
+  await removePackages()
 })
 
 test('shows dependency changes with npm', async () => {
@@ -108,3 +111,23 @@ test('shows nested dependency updates in npm', async () => {
     }
   ])
 })
+
+for (let fields of [
+  { repository: 'javascript:alert(1)' },
+  { repository: 'JaVaScRiPt:alert(1)' },
+  { repository: { url: 'javascript://x%0Aalert(1)' } },
+  { repository: 'vbscript:x' },
+  { homepage: 'javascript:alert("github.com")' },
+  { bugs: { url: 'javascript:alert("github.com")' } }
+]) {
+  test(`ignores unsafe URL in ${JSON.stringify(fields)}`, async () => {
+    await updatePackage(
+      {},
+      { 'package.json': JSON.stringify({ name: 'evil', ...fields }) }
+    )
+    await cliJsonMatch(
+      [{ name: 'evil', repository: 'https://www.npmjs.com/package/evil' }],
+      '--changed'
+    )
+  })
+}

@@ -12,7 +12,7 @@
 <section>
   <h1>{change.name}</h1>
   {#if change.repository}
-    <Button href={change.repository} target="_blank">
+    <Button href={change.repository} rel="noopener noreferrer" target="_blank">
       {#if change.repository.startsWith('https://github.com/')}
         <Icon path={github} />
         Repository
