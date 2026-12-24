@@ -1,69 +1,31 @@
-import {
-  diffType,
-  type GitHubRepository,
-  type GitHubRepositoryURL
+import type {
+  DependencyName,
+  GitHubRepository,
+  GitHubRepositoryURL
 } from '../../../common/types.ts'
-import { githubApi } from '../github.ts'
+import { createEmptyFolder, getGitHubTarball, loadTarball } from '../tarball.ts'
 import type { DiffLoader } from './common.ts'
+import { diffFolders } from './git.ts'
 
-interface GitHubContent {
-  download_url: string
-  name: string
-  type: string
-}
-
-async function load(url: string): Promise<Response> {
-  let response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch diff: ${response.status}\n` + (await response.text())
-    )
-  }
-  return response
+function getRepository(name: DependencyName): GitHubRepository {
+  return name.split('/').slice(0, 2).join('/') as GitHubRepository
 }
 
 export const githubActions = {
   findRepository(root, change) {
-    return `https://github.com/${change.name}` as GitHubRepositoryURL
+    return `https://github.com/${getRepository(change.name)}` as GitHubRepositoryURL
   },
 
   async loadDiff(root, change) {
-    if (change.before === false) {
-      // For new actions, show all files by getting initial commit diff
-      let contents = await githubApi<GitHubContent[]>(
-        change.name as GitHubRepository,
-        '/contents'
+    let repo = getRepository(change.name)
+    let before = change.realBefore || change.before
+    return diffFolders(
+      before
+        ? await loadTarball(getGitHubTarball(repo, before))
+        : await createEmptyFolder(),
+      await loadTarball(
+        getGitHubTarball(repo, change.realAfter || change.after)
       )
-      if (!contents) return diffType('')
-
-      let fileDiffs: string[] = []
-      for (let item of contents) {
-        if (item.type === 'file') {
-          let fileResponse = await fetch(item.download_url)
-          if (fileResponse.ok) {
-            let content = await fileResponse.text()
-            let lines = content.split('\n')
-            fileDiffs.push(
-              `diff --git /dev/null ${item.name}\n` +
-                `new file mode 100644\n` +
-                `index 0000000..${change.after.substring(0, 7)}\n` +
-                `--- /dev/null\n` +
-                `+++ /b/${item.name}\n` +
-                `@@ -0,0 +1,${lines.length} @@\n` +
-                lines.map(line => `+${line}`).join('\n')
-            )
-          }
-        }
-      }
-      return diffType(fileDiffs.join('\n'))
-    } else {
-      let beforeRef = change.realBefore || change.before
-      let afterRef = change.realAfter || change.after
-      let response = await load(
-        `https://github.com/${change.name}/compare/` +
-          `${beforeRef}...${afterRef}.diff`
-      )
-      return diffType(await response.text())
-    }
+    )
   }
 } satisfies DiffLoader

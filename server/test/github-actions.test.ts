@@ -155,10 +155,31 @@ test('shows new GitHub Actions', async () => {
     {
       after: 'v4.2.1',
       before: false,
-      diff: /action\.yml.*name.*description.*runs/s,
+      diff: /\+\+\+ b\/action\.yml\n.*\+\+\+ b\/dist\/index\.js\n.*"version": "4\.2\.1"/s,
       name: 'actions/checkout',
       repository: 'https://github.com/actions/checkout',
       type: 'github-actions'
+    }
+  ])
+})
+
+test('supports actions from subdirectory', async () => {
+  await writeProjectFile('.github/workflows/test.yml', {
+    jobs: { test: { steps: [{ uses: 'actions/cache/restore@v4.0.0' }] } }
+  })
+  await run('git add .')
+  await run('git commit -m "Add workflow"')
+  await writeProjectFile('.github/workflows/test.yml', {
+    jobs: { test: { steps: [{ uses: 'actions/cache/restore@v4.1.0' }] } }
+  })
+
+  await cliJsonMatch([
+    {
+      after: 'v4.1.0',
+      before: 'v4.0.0',
+      diff: /dist\/restore\/index\.js/,
+      name: 'actions/cache/restore',
+      repository: 'https://github.com/actions/cache'
     }
   ])
 })

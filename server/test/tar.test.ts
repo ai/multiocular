@@ -11,7 +11,8 @@ import type {
   DependencyVersion,
   FilePath
 } from '../../common/types.ts'
-import { deleteTemporary, getNpmContent } from '../loader/npm.ts'
+import { getNpmContent } from '../loader/npm.ts'
+import { deleteTemporary } from '../loader/tarball.ts'
 
 const EXECUTABLE_MODE = 0o755
 

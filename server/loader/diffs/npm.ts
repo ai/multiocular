@@ -1,36 +1,11 @@
-import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { join } from 'node:path'
 
-import { diffType, type RepositoryURL } from '../../../common/types.ts'
-import { createEmptyDir, getNpmContent } from '../npm.ts'
+import type { RepositoryURL } from '../../../common/types.ts'
+import { getNpmContent } from '../npm.ts'
+import { createEmptyFolder } from '../tarball.ts'
 import type { DiffLoader } from './common.ts'
-
-function runDiff(...args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let child = spawn('git', ['diff', ...args], { stdio: 'pipe' })
-    let stdout = ''
-    let stderr = ''
-    child.stdout.setEncoding('utf8')
-    child.stderr.setEncoding('utf8')
-    child.stdout.on('data', (data: string) => {
-      stdout += data
-    })
-    child.stderr.on('data', (data: string) => {
-      stderr += data
-    })
-    child.on('close', code => {
-      if (code === 0 || code === 1) {
-        resolve(stdout)
-      } else {
-        reject(new Error(`Command failed with exit code ${code}\n${stderr}`))
-      }
-    })
-    child.on('error', error => {
-      reject(error)
-    })
-  })
-}
+import { diffFolders } from './git.ts'
 
 interface PackageJson {
   bugs?: { url: string } | string
@@ -105,22 +80,11 @@ export const npm = {
   },
 
   async loadDiff(root, change) {
-    let after = await getNpmContent(root, change.name, change.after)
-    let before = change.before
-      ? await getNpmContent(root, change.name, change.before)
-      : await createEmptyDir()
-    return diffType(
-      (
-        await runDiff(
-          '--no-index',
-          '--ignore-space-change',
-          '--no-ext-diff',
-          `${before}${sep}`,
-          `${after}${sep}`
-        )
-      )
-        .replaceAll(before, '')
-        .replaceAll(after, '')
+    return diffFolders(
+      change.before
+        ? await getNpmContent(root, change.name, change.before)
+        : await createEmptyFolder(),
+      await getNpmContent(root, change.name, change.after)
     )
   }
 } satisfies DiffLoader

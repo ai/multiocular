@@ -75,10 +75,12 @@ export async function writeProjectFile(
   return writeFile(path, fileContent)
 }
 
+type PackageFiles = Record<string, Buffer | string>
+
 let registry: Server | undefined
 let tarballs = new Map<string, Buffer>()
 
-async function packTarball(files: Record<string, string>): Promise<Buffer> {
+async function packTarball(files: PackageFiles): Promise<Buffer> {
   let dir = await mkdtemp(join(tmpdir(), 'multiocular-package-'))
   try {
     for (let file in files) {
@@ -95,7 +97,7 @@ async function packTarball(files: Record<string, string>): Promise<Buffer> {
 
 async function publishPackage(
   version: string,
-  files: Record<string, string>
+  files: PackageFiles
 ): Promise<string> {
   let path = `/codeload.github.com/${version}.tgz`
   tarballs.set(
@@ -201,8 +203,8 @@ function processArgs(args: CliArg[]): string[] {
 }
 
 export async function updatePackage(
-  before: Record<string, string>,
-  after: Record<string, string>
+  before: PackageFiles,
+  after: PackageFiles
 ): Promise<void> {
   await lockPackage(await publishPackage('1.0.0', before))
   await run('git add .')
