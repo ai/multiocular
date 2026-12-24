@@ -41,13 +41,25 @@ test('starts web server with --web and makes HTTP requests', async () => {
 
   let jsResponse = await fetch(`http://localhost:31337${jsPath}`)
   assert.equal(jsResponse.status, 200)
-  let csp = response.headers.get('content-security-policy') || ''
-  assert.match(csp, /base-uri 'none'/)
-  assert.match(csp, /script-src 'self'/)
-  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
 
   let notFoundResponse = await fetch('http://localhost:31337/nonexistent.js')
   assert.equal(notFoundResponse.status, 404)
+
+  for (let path of [
+    '/',
+    '/index.html',
+    '/icon.svg',
+    jsPath,
+    '/diff',
+    '/nonexistent.js'
+  ]) {
+    let { headers } = await fetch(`http://localhost:31337${path}`)
+    let csp = headers.get('content-security-policy') || ''
+    assert.match(csp, /default-src 'none'/, path)
+    assert.match(csp, /base-uri 'none'/, path)
+    assert.match(csp, /script-src 'self'/, path)
+    assert.equal(headers.get('x-content-type-options'), 'nosniff', path)
+  }
 })
 
 async function connectFrom(origin: string): Promise<string> {

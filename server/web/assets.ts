@@ -5,6 +5,7 @@ import type { ServerResponse } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 
 import { IS_DEV } from '../env.ts'
+import { setSecurityHeaders } from './security.ts'
 
 interface Asset {
   contentType: string
@@ -34,21 +35,13 @@ const MIME_TYPES: Record<string, string> = {
 const HASHED = /-[\w]{8}\.\w+$/
 
 function send(res: ServerResponse, asset: Asset): void {
+  setSecurityHeaders(res)
   for (let [header, value] of Object.entries(asset.headers)) {
     res.setHeader(header, value)
   }
   res.writeHead(200, { 'Content-Type': asset.contentType })
   res.end(asset.data)
 }
-
-const CONTENT_SECURITY_POLICIES = {
-  'base-uri': "'none'",
-  'form-action': "'none'",
-  'frame-ancestors': "'none'",
-  'object-src': "'none'",
-  'script-src': "'self'",
-  'style-src': "'self'"
-} as const
 
 export function serveAssets(server: BaseServer): void {
   let CACHE: Record<string, Asset> = {}
@@ -60,14 +53,7 @@ export function serveAssets(server: BaseServer): void {
       CACHE[cacheKey] = {
         contentType: 'text/html',
         data: html,
-        headers: {
-          'Content-Security-Policy': Object.entries(CONTENT_SECURITY_POLICIES)
-            .map(([k, v]) => `${k} ${v}`)
-            .join('; '),
-          'Strict-Transport-Security':
-            'max-age=31536000; includeSubDomains; preload',
-          'X-Content-Type-Options': 'nosniff'
-        }
+        headers: {}
       }
     }
     send(res, CACHE[cacheKey])
@@ -95,5 +81,11 @@ export function serveAssets(server: BaseServer): void {
 
     send(res, CACHE[cacheKey])
     return true
+  })
+
+  server.httpNotFound((req, res) => {
+    setSecurityHeaders(res)
+    res.writeHead(404, { 'Content-Type': 'text/plain' })
+    res.end('Not found\n')
   })
 }
