@@ -1,3 +1,4 @@
+import { match } from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 
 import { UpdateType } from '../index.ts'
@@ -6,7 +7,8 @@ import {
   cliJsonMatch,
   removeProject,
   run,
-  startProject
+  startProject,
+  writeProjectFile
 } from './utils.ts'
 
 beforeEach(async () => {
@@ -97,6 +99,43 @@ test('supports pnpm lock file with config dependencies', async () => {
   await run('git commit -m "Add dependencies"')
   await run('pnpm add nanoid@5.1.5')
 
+  await cliJsonMatch([
+    {
+      after: '5.1.5',
+      before: '5.1.4',
+      name: 'nanoid'
+    }
+  ])
+})
+
+test('supports pnpm lock file v13', async () => {
+  await writeProjectFile('pnpm-workspace.yaml', { lockfile: { format: 'v13' } })
+  await run('pnpm add --config nanoevents@9.1.0')
+  await run('pnpm add nanoid@5.1.4')
+  await run('git add .')
+  await run('git commit -m "Add dependencies"')
+  await run('pnpm add nanoid@5.1.5')
+
+  match(await run('cat pnpm-lock.yaml'), /"lockfileVersion": "13\./)
+  await cliJsonMatch([
+    {
+      after: '5.1.5',
+      before: '5.1.4',
+      direct: true,
+      from: 'pnpm',
+      name: 'nanoid'
+    }
+  ])
+})
+
+test('shows only dependency changes on pnpm lock file migration', async () => {
+  await run('pnpm add nanoid@5.1.4 nanoevents@9.1.0')
+  await run('git add .')
+  await run('git commit -m "Add dependencies"')
+  await writeProjectFile('pnpm-workspace.yaml', { lockfile: { format: 'v13' } })
+  await run('pnpm add nanoid@5.1.5')
+
+  match(await run('cat pnpm-lock.yaml'), /"lockfileVersion": "13\./)
   await cliJsonMatch([
     {
       after: '5.1.5',

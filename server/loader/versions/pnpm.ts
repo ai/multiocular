@@ -5,17 +5,17 @@ import { type Dependency, dependencyType } from '../../../common/types.ts'
 import type { VersionsLoader } from './common.ts'
 import { getDirectDependencies, separateFiles, splitPackage } from './common.ts'
 
-interface PnpmLock9 {
-  packages: Record<string, { resolution?: { integrity: string } | string }>
+interface PnpmLock {
+  packages: Record<string, unknown>
 }
 
-function isLockFile9(obj: unknown): obj is PnpmLock9 {
+function isLockFile(obj: unknown): obj is PnpmLock {
   return (
     typeof obj === 'object' &&
     obj !== null &&
     'lockfileVersion' in obj &&
     typeof obj.lockfileVersion === 'string' &&
-    obj.lockfileVersion.startsWith('9.')
+    /^(9|13)\./.test(obj.lockfileVersion)
   )
 }
 
@@ -35,7 +35,7 @@ export const pnpm = {
       for (let doc of parseAllDocuments(file.content)) {
         if (doc.errors[0]) throw doc.errors[0]
         let lock = doc.toJS()
-        if (isLockFile9(lock)) {
+        if (isLockFile(lock)) {
           for (let pkg in lock.packages) {
             let { name, version } = splitPackage(pkg)
             dependencies.push(
