@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 
-import { normalizeVersion } from '../index.ts'
+import {
+  type Markdown,
+  normalizeVersion,
+  type RepositoryURL
+} from '../index.ts'
+import { markdownToDangerousHtml } from '../loader/markdown.ts'
 import { cliJsonMatch, removeProject, run, startProject } from './utils.ts'
 
 beforeEach(async () => {
@@ -58,6 +63,42 @@ test('loads from GitHub Releases', async () => {
       name: '@lukeed/uuid'
     }
   ])
+})
+
+test('links pull requests and users in changelog HTML', async () => {
+  let markdown = 'Fixed #123 by @octocat, see (#456).' as Markdown
+  let repository = 'https://github.com/ai/test' as RepositoryURL
+  let html = await markdownToDangerousHtml(markdown, repository)
+  assert.match(
+    html,
+    /<a href="https:\/\/github.com\/ai\/test\/pull\/123">#123<\/a>/
+  )
+  assert.match(html, /<a href="https:\/\/github.com\/octocat">@octocat<\/a>/)
+  assert.match(
+    html,
+    /<a href="https:\/\/github.com\/ai\/test\/pull\/456">#456<\/a>/
+  )
+})
+
+test('keeps changelog references inside code and links unchanged', async () => {
+  let markdown =
+    '`#123 @octocat` [issue #123](https://example.com) \\@escaped' as Markdown
+  let html = await markdownToDangerousHtml(
+    markdown,
+    'https://github.com/ai/test' as RepositoryURL
+  )
+  assert.match(html, /<code>#123 @octocat<\/code>/)
+  assert.match(html, /<a href="https:\/\/example.com">issue #123<\/a>/)
+  assert.match(html, /@escaped/)
+  assert.doesNotMatch(html, /github.com\/ai\/test\/pull/)
+})
+
+test('does not link changelog references without a GitHub repository', async () => {
+  let html = await markdownToDangerousHtml(
+    'Fixed #123 by @octocat' as Markdown,
+    'https://www.npmjs.com/package/test' as RepositoryURL
+  )
+  assert.doesNotMatch(html, /github.com/)
 })
 
 test('normalizes versions in changelog', () => {

@@ -107,7 +107,7 @@ export async function loadDiffs(root: FilePath, config: Config): Promise<void> {
       }
       let html: ChangeLogHtml = await Promise.all(
         changelog.map(async ([title, markdown]) => {
-          return [title, await markdownToDangerousHtml(markdown)]
+          return [title, await markdownToDangerousHtml(markdown, i.repository)]
         })
       )
       $changelogs.setKey(i.id, changelog)
