@@ -93,6 +93,15 @@ test('keeps changelog references inside code and links unchanged', async () => {
   assert.doesNotMatch(html, /github.com\/ai\/test\/pull/)
 })
 
+test('does not link scoped packages in changelog as users', async () => {
+  let html = await markdownToDangerousHtml(
+    'Update @babel/core and @astrojs/react@1.2.3 by @octocat' as Markdown,
+    'https://github.com/ai/test' as RepositoryURL
+  )
+  assert.doesNotMatch(html, /github.com\/(babel|astrojs)/)
+  assert.match(html, /<a href="https:\/\/github.com\/octocat">@octocat<\/a>/)
+})
+
 test('does not link changelog references without a GitHub repository', async () => {
   let html = await markdownToDangerousHtml(
     'Fixed #123 by @octocat' as Markdown,

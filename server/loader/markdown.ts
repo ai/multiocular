@@ -9,7 +9,7 @@ import type {
 import { isGitHubUrl, parseRepoFromUrl } from './github.ts'
 
 const REFERENCE =
-  /(^|[^\w/&#])(#[1-9]\d*)(?![\w-])|(^|[^\w@./+-])(@[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)(?![\w-])/g
+  /(^|[^\w/&#])(#[1-9]\d*)(?![\w-])|(^|[^\w@./+-])(@[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)(?![\w/-])/g
 
 function link(text: string, href: string): Tokens.Link {
   return {
