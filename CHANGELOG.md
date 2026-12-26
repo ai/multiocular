@@ -2,6 +2,10 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.10.1
+
+- Fixed parsing PRs and users (by @BalderSKY).
+
 ## 0.10.0
 
 - Added pnpm 13 lock file support.
