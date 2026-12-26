@@ -2,7 +2,7 @@
   let { loading, text }: { loading?: boolean; text: string } = $props()
 </script>
 
-<main class="center" class:is-loading={loading}>
+<main class={['center', { 'is-loading': loading }]}>
   <h1>{text}</h1>
 </main>
 

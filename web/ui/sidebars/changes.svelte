@@ -19,9 +19,9 @@
         {#if firstIndirect === index && firstIndirect > 0}
           <li class="is-category">Other</li>
         {/if}
-        <li class:is-loading={change.status === 'loading'}>
+        <li class={{ 'is-loading': change.status === 'loading' }}>
           <a
-            class:is-reviewed={change.status === 'reviewed'}
+            class={{ 'is-reviewed': change.status === 'reviewed' }}
             aria-current={current === change.id ? 'true' : 'false'}
             aria-disabled={change.status === 'loading'}
             href={getChangeUrl(change.id)}

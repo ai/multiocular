@@ -32,22 +32,28 @@
 {#if typeof props.href !== 'undefined'}
   <a
     {...props}
-    class="button"
-    class:is-approve={variant === 'approve'}
-    class:is-big={size === 'big'}
-    class:is-ghost={variant === 'ghost'}
-    class:is-hover={state === 'hover'}
-    class:is-padding-m={padding === 'm'}
-    class:is-padding-s={padding === 's'}
-    class:is-pressed={state === 'pressed'}
-    class:is-simple={variant === 'simple'}
+    class={[
+      'button',
+      {
+        'is-approve': variant === 'approve',
+        'is-big': size === 'big',
+        'is-ghost': variant === 'ghost',
+        'is-hover': state === 'hover',
+        'is-padding-m': padding === 'm',
+        'is-padding-s': padding === 's',
+        'is-pressed': state === 'pressed',
+        'is-simple': variant === 'simple'
+      }
+    ]}
     aria-disabled={disabled}
     href={props.href}
-    onclick={onclick
-      ? e => {
-          if (!disabled) onclick(e)
-        }
-      : null}
+    onclick={
+      onclick
+        ? e => {
+            if (!disabled) onclick(e)
+          }
+        : null
+    }
   >
     <div class="button_cap">
       {@render children()}
@@ -56,21 +62,27 @@
 {:else}
   <button
     {...props}
-    class="button"
-    class:is-approve={variant === 'approve'}
-    class:is-big={size === 'big'}
-    class:is-ghost={variant === 'ghost'}
-    class:is-hover={state === 'hover'}
-    class:is-padding-m={padding === 'm'}
-    class:is-padding-s={padding === 's'}
-    class:is-pressed={state === 'pressed'}
-    class:is-simple={variant === 'simple'}
+    class={[
+      'button',
+      {
+        'is-approve': variant === 'approve',
+        'is-big': size === 'big',
+        'is-ghost': variant === 'ghost',
+        'is-hover': state === 'hover',
+        'is-padding-m': padding === 'm',
+        'is-padding-s': padding === 's',
+        'is-pressed': state === 'pressed',
+        'is-simple': variant === 'simple'
+      }
+    ]}
     aria-disabled={disabled}
-    onclick={onclick
-      ? e => {
-          if (!disabled) onclick(e)
-        }
-      : null}
+    onclick={
+      onclick
+        ? e => {
+            if (!disabled) onclick(e)
+          }
+        : null
+    }
     type={props.type || 'button'}
   >
     <div class="button_cap">

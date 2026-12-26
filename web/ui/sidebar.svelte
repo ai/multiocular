@@ -32,8 +32,7 @@
 
 {#if !hide?.current}
   <aside
-    class:is-padding={padding}
-    class:is-right={position === 'right'}
+    class={{ 'is-padding': padding, 'is-right': position === 'right' }}
     tabindex="-1"
   >
     {@render children()}

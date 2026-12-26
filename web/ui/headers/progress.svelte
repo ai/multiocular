@@ -42,8 +42,10 @@
             <!-- element is hidden for a11y tree, since we have another menu -->
             <!-- svelte-ignore a11y_consider_explicit_label -->
             <a
-              class:is-before={finish || index < currentIndex}
-              class:is-reviewed={change.status === 'reviewed'}
+              class={{
+                'is-before': finish || index < currentIndex,
+                'is-reviewed': change.status === 'reviewed'
+              }}
               href={getChangeUrl(change.id)}
               tabindex="-1"
               title={change.id}
